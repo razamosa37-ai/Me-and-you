@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mosa & Laiba — The Match</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --espresso-dark: #1F100A;
+            --espresso-rich: #2B1810;
+            --copper-gold: #D4A373;
+            --copper-glow: rgba(212, 163, 115, 0.3);
+            --warm-ivory: #F4EAE1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, var(--espresso-dark), var(--espresso-rich));
+            color: var(--warm-ivory);
+            min-height: 100vh;
+            overflow-y: auto; /* ALLOW SCROLL ON MOBILE SCREENS */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 35px 20px;
+            text-align: center;
+            background: rgba(43, 24, 16, 0.4);
+            border: 1px solid rgba(214, 163, 115, 0.15);
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 480px;
+            position: relative;
+        }
+
+        /* Pure layout handling via flex/none display engine */
+        .screen {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .screen.active {
+            display: flex !important;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.3rem;
+            font-weight: 400;
+            color: var(--copper-gold);
+            margin-bottom: 25px;
+            line-height: 1.4;
+            letter-spacing: 0.5px;
+        }
+
+        p.welcome-text {
+            font-size: 1rem;
+            color: var(--warm-ivory);
+            opacity: 0.85;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            font-weight: 300;
+        }
+
+        .game-meta {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.3rem;
+            font-style: italic;
+            color: var(--copper-gold);
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        .options-grid {
+            display: flex;
+            gap: 20px;
+            width: 100%;
+            max-width: 400px;
+            margin: 30px 0;
+        }
+
+        .option-card {
+            flex: 1;
+            background: rgba(43, 24, 16, 0.7);
+            border: 1px solid rgba(214, 163, 115, 0.2);
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: var(--warm-ivory);
+            transition: all 0.4s ease;
+            letter-spacing: 1px;
+            user-select: none;
+        }
+
+        .option-card:hover {
+            border-color: var(--copper-gold);
+            box-shadow: 0 5px 15px var(--copper-glow);
+            transform: translateY(-3px);
+        }
+
+        .option-card.selected {
+            background: var(--copper-gold) !important;
+            color: var(--espresso-dark) !important;
+            border-color: var(--copper-gold) !important;
+            box-shadow: 0 8px 25px var(--copper-glow);
+            font-weight: 600;
+        }
+
+        .btn-main {
+            font-family: 'Montserrat', sans-serif;
+            background: transparent;
+            border: 1px solid var(--copper-gold);
+            color: var(--copper-gold);
+            padding: 14px 45px;
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 30px;
+            transition: all 0.4s ease;
+            margin-top: 20px;
+            user-select: none;
+        }
+
+        .btn-main:hover {
+            background: var(--copper-gold);
+            color: var(--espresso-dark);
+            box-shadow: 0 8px 20px var(--copper-glow);
+        }
+
+        .progress-bar {
+            display: flex;
+            gap: 6px;
+            max-width: 100%;
+            overflow-x: auto;
+            padding: 5px;
+            margin-top: 30px;
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            background: rgba(244, 234, 225, 0.2);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .dot.active {
+            background: var(--copper-gold);
+            transform: scale(1.3);
+            box-shadow: 0 0 8px var(--copper-gold);
+        }
+
+        .loader {
+            border: 2px solid rgba(214, 163, 115, 0.1);
+            border-top: 2px solid var(--copper-gold);
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            display: none;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0 { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <form id="game-form" action="https://formspree.io/f/maqkkora" method="POST" style="display: none;">
+        <input type="text" name="Question_01" id="form-q1">
+        <input type="text" name="Question_02" id="form-q2">
+        <input type="text" name="Question_03" id="form-q3">
+        <input type="text" name="Question_04" id="form-q4">
+        <input type="text" name="Question_05" id="form-q5">
+        <input type="text" name="Question_06" id="form-q6">
+        <input type="text" name="Question_07" id="form-q7">
+        <input type="text" name="Question_08" id="form-q8">
+        <input type="text" name="Question_09" id="form-q9">
+        <input type="text" name="Question_10" id="form-q10">
+        <input type="text" name="Question_11" id="form-q11">
+        <input type="text" name="Question_12" id="form-q12">
+        <input type="text" name="Question_13" id="form-q13">
+        <input type="text" name="Question_14" id="form-q14">
+    </form>
+
+    <div class="container">
+        
+        <div class="screen active" id="screen-0">
+            <div class="game-meta">Mosa & Laiba</div>
+            <h1>The "He Said, She Said" Challenge</h1>
+            <p class="welcome-text">Distance means nothing when two hearts love to tease each other. Laiba, let's see how well your thoughts match mine. 14 honest questions about us. Ready to bet?</p>
+            <button class="btn-main system-nav-btn">Let's Play</button>
+        </div>
+
+        <div class="screen" id="screen-1">
+            <div class="game-meta">Round 01</div>
+            <h1 class="q-text">Who is more likely to check the other person's last seen or online status 10 times a day? 🙈</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="1" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="1" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-2">
+            <div class="game-meta">Round 02</div>
+            <h1 class="q-text">Who is worse at replying to messages fast and leaves the other person waiting? 🤔</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="2" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="2" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-3">
+            <div class="game-meta">Round 03</div>
+            <h1 class="q-text">Who is more likely to screenshot a sweet text and save it in a special folder? 📸</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="3" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="3" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-4">
+            <div class="game-meta">Round 04</div>
+            <h1 class="q-text">Who gets randomly dramatic or text-heavy when they are missing the other person? 😅</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="4" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="4" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-5">
+            <div class="game-meta">Round 05</div>
+            <h1 class="q-text">Who is more likely to start an argument over something completely silly just for attention? 😤</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="5" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="5" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-6">
+            <div class="game-meta">Round 06</div>
+            <h1 class="q-text">Who is the bigger overthinker when a text tone changes even a little bit? 🧠</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="6" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="6" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-7">
+            <div class="game-meta">Round 07</div>
+            <h1 class="q-text">Who is more likely to randomly call at 3 AM just because they wanted to hear the other's voice? 📞</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="7" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="7" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-8">
+            <div class="game-meta">Round 08</div>
+            <h1 class="q-text">Who will cry or get emotional first when we finally meet in person after this 600 km distance? 🥺</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="8" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="8" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-9">
+            <div class="game-meta">Round 09</div>
+            <h1 class="q-text">Who is more likely to stalk the other's old pictures when they are missing them? 🕵️‍♂️</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="9" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="9" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-10">
+            <div class="game-meta">Round 10</div>
+            <h1 class="q-text">Who is more stubborn and will never be the first one to say "Sorry" after a fight? 🤫</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="10" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="10" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-11">
+            <div class="game-meta">Round 11</div>
+            <h1 class="q-text">Who has the wilder or more adventurous thoughts when we talk late at night? 😉</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="11" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="11" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-12">
+            <div class="game-meta">Round 12</div>
+            <h1 class="q-text">Who is more likely to spend hours planning our future dates and trips together? 🗺️</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="12" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="12" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-13">
+            <div class="game-meta">Round 13</div>
+            <h1 class="q-text">Who fell harder and faster for the other person in the very beginning? ❤️</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="13" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="13" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main system-nav-btn">Next Round</button>
+        </div>
+
+        <div class="screen" id="screen-14">
+            <div class="game-meta">Round 14</div>
+            <h1 class="q-text">Who is more likely to order food for the other person online from 600 km away as a surprise? 🍕</h1>
+            <div class="options-grid">
+                <div class="option-card" data-round="14" data-choice="Mosa">Mosa</div>
+                <div class="option-card" data-round="14" data-choice="Laiba">Laiba</div>
+            </div>
+            <button class="btn-main" id="system-submit-btn">Finish & Send</button>
+            <div class="loader" id="system-loader"></div>
+        </div>
+
+        <div class="screen" id="screen-15">
+            <div class="game-meta">Match Locked 🔒</div>
+            <h1>Game Over, My Love!</h1>
+            <p class="welcome-text" style="margin-bottom: 0;">Your answers have been securely transmitted to Mosa. Let's find out who won the crown of being the extra one in this 600 km love story! ☕❤️</p>
+        </div>
+
+        <div class="progress-bar" id="dot-progress-container" style="display:none;"></div>
+
+    </div>
+
+    <script>
+        (function() {
+            let activeViewIndex = 0;
+            let finalSelections = {};
+            const trackerBarNode = document.getElementById('dot-progress-container');
+
+            // Build structural safe dots
+            for (let i = 1; i <= 14; i++) {
+                let dotItem = document.createElement('div');
+                dotItem.classList.add('dot');
+                dotItem.id = `match-dot-${i}`;
+                trackerBarNode.appendChild(dotItem);
+            }
+
+            // Secure programmatic options selection mapping
+            document.querySelectorAll('.option-card').forEach(function(card) {
+                card.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    const targetRound = this.getAttribute('data-round');
+                    const valueName = this.getAttribute('data-choice');
+                    const parentBlock = document.getElementById(`screen-${targetRound}`);
+
+                    if (parentBlock) {
+                        parentBlock.querySelectorAll('.option-card').forEach(item => item.classList.remove('selected'));
+                    }
+
+                    this.classList.add('selected');
+                    const headerQuestionText = parentBlock ? parentBlock.querySelector('.q-text').innerText : `Round ${targetRound}`;
+                    
+                    finalSelections[targetRound] = `[${valueName}] for "${headerQuestionText}"`;
+                });
+            });
+
+            // State management shifter
+            function engineAdvanceView() {
+                if (activeViewIndex >= 1 && activeViewIndex <= 14) {
+                    if (!finalSelections[activeViewIndex]) {
+                        alert("Ahan! Choose one name before moving to the next round! 🤎");
+                        return;
+                    }
+                }
+
+                const outNode = document.getElementById(`screen-${activeViewIndex}`);
+                if (outNode) outNode.classList.remove('active');
+
+                activeViewIndex++;
+
+                const inNode = document.getElementById(`screen-${activeViewIndex}`);
+                if (inNode) inNode.classList.add('active');
+
+                // Dots sync tracking update
+                if (activeViewIndex >= 1 && activeViewIndex <= 14) {
+                    trackerBarNode.style.display = 'flex';
+                    document.querySelectorAll('.dot').forEach(d => d.classList.remove('active'));
+                    const targetDotNode = document.getElementById(`match-dot-${activeViewIndex}`);
+                    if (targetDotNode) targetDotNode.classList.add('active');
+                } else {
+                    trackerBarNode.style.display = 'none';
+                }
+            }
+
+            // Programmatically listening navigation triggers
+            document.querySelectorAll('.system-nav-btn').forEach(function(btn) {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    engineAdvanceView();
+                });
+            });
+
+            // Form Submit processing
+            const formActionBtn = document.getElementById('system-submit-btn');
+            if (formActionBtn) {
+                formActionBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    if (!finalSelections[14]) {
+                        alert("Please select the final answer! 🤎");
+                        return;
+                    }
+
+                    this.style.display = 'none';
+                    const activeLoaderNode = document.getElementById('system-loader');
+                    if (activeLoaderNode) activeLoaderNode.style.display = 'block';
+
+                    for (let i = 1; i <= 14; i++) {
+                        const targetFieldNode = document.getElementById(`form-q${i}`);
+                        if (targetFieldNode) targetFieldNode.value = finalSelections[i] || 'No Choice';
+                    }
+
+                    const subForm = document.getElementById('game-form');
+                    const outPayload = new FormData(subForm);
+
+                    fetch(subForm.action, {
+                        method: subForm.method,
+                        body: outPayload,
+                        headers: {
+                            'Accept': 'application/json'
+                        }
+                    }).then(response => {
+                        if (response.ok) {
+                            const lastScreenNode = document.getElementById(`screen-${activeViewIndex}`);
+                            if (lastScreenNode) lastScreenNode.classList.remove('active');
+                            
+                            activeViewIndex++;
+   
